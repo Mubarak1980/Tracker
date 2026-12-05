@@ -35,6 +35,8 @@ nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}nav button{padding:
 nav button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
 .tab{display:grid;gap:14px}progress{width:100%;accent-color:var(--accent);height:12px}
 .today{border:2px solid var(--accent)}.note p{white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:10px}th,td{border:1px solid var(--line);padding:10px 6px;text-align:left}th{background:var(--hero);color:#fff;font-size:.8rem}
+.now td{background:var(--accent);color:var(--on);font-weight:600}
 </style>
 </head>
 <body>
@@ -44,8 +46,8 @@ nav button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
 <nav><button type="button" data-t="today" aria-pressed="true">Today</button><button type="button" data-t="books" aria-pressed="false">Books</button><button type="button" data-t="plan" aria-pressed="false">Timetable</button><button type="button" data-t="notes" aria-pressed="false">Notes</button><button type="button" data-t="past" aria-pressed="false">Progress</button></nav>
 <p class="mute" id="msg" role="status"></p>
 <div class="tab" id="t-today">
-<section><h2>Today's goal</h2><progress id="goal" max="26" value="0"></progress><p class="mute" id="goaltext"></p><p id="todayplan"></p></section>
-<section><h2>Do next</h2><div id="next"></div></section>
+<section><h2>Today's goal</h2><progress id="goal" max="26" value="0"></progress><p class="mute" id="goaltext"></p></section>
+<section><h2>Read today</h2><div id="next"></div></section>
 <section><h2>Save what you studied</h2>
 <form id="form">
 <label for="slot">Session</label><select id="slot"><option value="a">Afternoon (Grade 12)</option><option value="n">Night (Grade 9–11)</option></select>
@@ -62,7 +64,7 @@ nav button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
 <section><h2>Books</h2><p class="mute">Change a number to set the last page you have read.</p><div id="books"></div></section>
 </div>
 <div class="tab" id="t-plan" hidden>
-<section><h2>Weekly timetable</h2><p class="mute">Write a subject for each session, then save.</p><form id="planform"><div id="plan"></div><button class="main wait" disabled>Save timetable</button></form></section>
+<section><h2>Weekly timetable</h2><p class="mute">Fixed plan. Each subject has 3 sessions a week. Sunday is for review. Today is highlighted.</p><div id="plan"></div></section>
 </div>
 <div class="tab" id="t-notes" hidden>
 <section><h2>New note</h2><form id="noteform"><label for="ntitle">Title</label><input id="ntitle" required maxlength="60" placeholder="Math formulas"><label for="nbody">Note</label><textarea id="nbody" rows="12" required maxlength="20000"></textarea><button class="main wait" disabled>Save note</button></form></section>
@@ -79,6 +81,7 @@ nav button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
 const $=id=>document.getElementById(id),KEY="study-log";
 const MAX={9:{Math:311,Physics:138,Chemistry:152,Biology:153},10:{Math:335,Physics:217,Chemistry:202,Biology:150},11:{Math:120,Physics:308,Chemistry:295,Biology:243},12:{Math:306,Physics:154,Chemistry:245,Biology:325}};
 let progress={},log=[],ref=null,plan={},notes=[],exam="",busy=false;
+const FIXED=[["Math","Physics"],["Biology","Chemistry"],["Chemistry","Math"],["Physics","Biology"],["Math","Chemistry"],["Biology","Physics"],["Review the week","Review mistakes"]];
 const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],todayIx=()=>(new Date().getDay()+6)%7;
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString("en-CA")};
 const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
@@ -87,8 +90,17 @@ const same=(g,s)=>e=>e.grade===g&&e.subject.toLowerCase()===s.trim().toLowerCase
 const maxOf=(g,x)=>MAX[g]?.[x]||0;
 const readOf=(g,x)=>Math.min(maxOf(g,x),progress[g]?.[x]??Math.max(0,...log.filter(same(g,x)).map(e=>e.to)));
 const withRead=(g,x,v)=>({...progress,[g]:{...progress[g],[x]:v}});
+function task(s){
+const text=FIXED[todayIx()][s==="a"?0:1],last=latest(e=>e.slot===s);
+let x=Object.keys(MAX[12]).find(k=>text.toLowerCase().includes(k.toLowerCase().slice(0,3)));
+if(text&&!x)return{other:text};
+x=x||Object.keys(MAX[12]).find(k=>k.toLowerCase()===last?.subject.toLowerCase());
+if(!x)return null;
+const lower=["9","10","11"],typed=text.match(/\b(9|10|11|12)\b/)?.[1],prev=latest(e=>e.slot===s&&e.subject.toLowerCase()===x.toLowerCase())?.grade;
+const g=typed||(s==="a"?"12":prev&&readOf(prev,x)<maxOf(prev,x)?prev:lower.find(g=>readOf(g,x)<maxOf(g,x))||"11");
+return{g,x,r:readOf(g,x),m:maxOf(g,x)}}
 function pages(){const g=$("grade").value,x=$("subject").value,m=maxOf(g,x),r=readOf(g,x);$("from").max=$("to").max=m;$("from").value=Math.min(m,r+1);$("to").value=Math.min(m,r+13)}
-function fill(){const s=$("slot").value,p=latest(e=>e.slot===s);$("grade").value=p?p.grade:(s==="a"?"12":"9");$("subject").value=Object.keys(MAX[12]).find(x=>x.toLowerCase()===p?.subject.toLowerCase())||"Math";pages()}
+function fill(){const s=$("slot").value,t=task(s);$("grade").value=t?.g||(s==="a"?"12":"9");$("subject").value=t?.x||"Math";pages()}
 function row(e,del){const r=el("div","","row"),d=document.createElement("div");
 d.append(el("p",`Grade ${e.grade} ${e.subject}, pages ${e.from}–${e.to}`),el("p",`${e.date} · ${e.slot==="a"?"Afternoon":"Night"}${e.note?" · "+e.note:""}`,"mute"));r.append(d);
 if(del){const b=el("button","Delete");b.type="button";b.onclick=()=>{if(b.textContent==="Delete"){b.textContent="Tap again";return}store({log:log.filter(x=>x.id!==e.id),...(readOf(e.grade,e.subject)===e.to?{progress:withRead(e.grade,e.subject,e.from-1)}:{})})};r.append(b)}return r}
@@ -99,8 +111,9 @@ $("overall").max=total;$("overall").value=read;$("overalltext").textContent=`${M
 $("bgrade").onchange=()=>books();
 function render(){books();extras();
 const n=$("next");n.replaceChildren();
-for(const [s,name] of [["a","Afternoon"],["n","Night"]]){const p=latest(e=>e.slot===s),done=log.some(e=>e.slot===s&&e.date===day()),r=el("div","","row"),d=document.createElement("div");
-d.append(el("p",name+(done?" ✓ done today":"")),el("p",p?(r=>{const m=maxOf(p.grade,p.subject),h=`${done?"Next time":"Now"}: Grade ${p.grade} ${p.subject}`;return m&&r>=m?h+" is finished. Choose your next book.":`${h}, pages ${r+1}–${m?Math.min(m,r+13):r+13}`})(readOf(p.grade,p.subject)):"Save your first session below.","mute"));
+for(const [s,name] of [["a","Afternoon"],["n","Night"]]){const t=task(s),p=latest(e=>e.slot===s),done=log.some(e=>e.slot===s&&e.date===day()),r=el("div","","row"),d=document.createElement("div");
+const what=!t?"Add a subject in Timetable, or save a session below.":t.other?t.other:t.r>=t.m?`Grade ${t.g} ${t.x} is finished. Choose another book.`:`Grade ${t.g} ${t.x}, pages ${t.r+1}–${Math.min(t.m,t.r+13)}`;
+d.append(el("p",name+(done?" ✓ done today":"")),el("strong",(done?"Done. If you read more: ":"Read: ")+what));
 if(p&&p.note)d.append(el("p","Your last note: "+p.note,"mute"));r.append(d);n.append(r)}
 const y=log.filter(e=>e.date===day(-1));$("yest").replaceChildren(...(y.length?y.map(e=>row(e)):[el("p","Nothing saved for yesterday.","mute")]));
 $("total").textContent=`${log.reduce((t,e)=>t+e.to-e.from+1,0)} pages read in total`;
@@ -115,12 +128,10 @@ const dates=new Set(log.map(e=>e.date));let n=0,o=dates.has(day())?0:-1;while(da
 const pagesOn=d=>log.filter(e=>e.date===d).reduce((t,e)=>t+e.to-e.from+1,0);
 let w=0;for(let i=0;i<=todayIx();i++)w+=pagesOn(day(-i));$("week").textContent=w;
 const t=pagesOn(day());$("goal").value=Math.min(t,26);$("goaltext").textContent=t>=26?`Goal reached: ${t} pages today`:`${t} of 26 pages today`;
-const p=plan[todayIx()]||{};$("todayplan").textContent=p.a||p.n?`Timetable today: afternoon ${p.a||"free"}, night ${p.n||"free"}`:"";
 $("days").textContent=exam?Math.max(0,Math.round((new Date(exam)-new Date(day()))/864e5)):"–";$("exam").value=exam;
 $("notes").replaceChildren(...(notes.length?[...notes].reverse().map(x=>{const r=el("div","","row note"),d=document.createElement("div"),b=el("button","Delete");d.append(el("strong",x.title),el("p",x.body),el("p",x.date,"mute"));b.type="button";b.onclick=()=>{if(b.textContent==="Delete"){b.textContent="Tap again";return}store({notes:notes.filter(y=>y.id!==x.id)})};r.append(d,b);return r}):[el("p","No notes yet. Add formulas or things to review.","mute")]))}
-function drawPlan(){$("plan").replaceChildren(...DAYS.map((name,i)=>{const box=el("div","","two");
-for(const [k,label] of [["a","afternoon"],["n","night"]]){const w=document.createElement("div"),l=el("label",`${name.slice(0,3)} ${label}`),x=document.createElement("input");x.id=l.htmlFor=`p${i}${k}`;x.maxLength=30;x.value=plan[i]?.[k]||"";if(i===todayIx())x.className="today";w.append(l,x);box.append(w)}return box}))}
-$("planform").onsubmit=ev=>{ev.preventDefault();store({plan:Object.fromEntries(DAYS.map((_,i)=>[i,{a:$(`p${i}a`).value.trim(),n:$(`p${i}n`).value.trim()}]))})};
+function drawPlan(){const t=document.createElement("table"),line=(cells,tag,c)=>{const r=t.insertRow();if(c)r.className=c;for(const x of cells)r.append(el(tag,x))};
+line(["Day","Afternoon (G12)","Night (G9–11)"],"th");DAYS.forEach((name,i)=>line([name.slice(0,3),...(i===6?["Review week","Review mistakes"]:FIXED[i])],"td",i===todayIx()?"now":""));$("plan").replaceChildren(t)}
 $("noteform").onsubmit=async ev=>{ev.preventDefault();const title=$("ntitle").value.trim(),body=$("nbody").value.trim();if(!title||!body)return;
 if(await store({notes:[...notes,{id:Date.now(),date:day(),title,body}]}))ev.target.reset()};
 $("exam").onchange=()=>store({exam:$("exam").value});
