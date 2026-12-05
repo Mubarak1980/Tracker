@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10333a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>My Study Tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
+<style>
+/* Layout: one phone column: next, log form, yesterday, history */
+:root{--bg:#f2f6f5;--card:#fff;--fg:#14262b;--mute:#566a70;--line:#d3dfdd;--accent:#0b6e69;--on:#fff;--f:Inter,system-ui,sans-serif;--hero:#10333a;--gold:#f2b84b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1d;--card:#172428;--fg:#e6f0ef;--mute:#9bb0b4;--line:#2b3d42;--accent:#5cc8bd;--on:#082422;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a1d;--card:#172428;--fg:#e6f0ef;--mute:#9bb0b4;--line:#2b3d42;--accent:#5cc8bd;--on:#082422;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--f)}
+main{max-width:520px;margin:auto;padding-block:20px;padding-inline:16px;display:grid;gap:14px}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.05rem;margin:0 0 8px}p{margin:0}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0;overflow-wrap:anywhere}
+.mute{color:var(--mute);font-size:.88rem}
+label{display:block;font-size:.85rem;color:var(--mute);margin-top:8px}
+input,select,textarea{box-sizing:border-box;width:100%;font:inherit;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;padding:10px 14px;border:1px solid var(--accent);border-radius:6px;background:transparent;color:var(--accent);cursor:pointer}
+button.main{background:var(--accent);color:var(--on);width:100%;margin-top:12px;font-weight:600}
+.row{display:flex;justify-content:space-between;gap:10px;padding-block:8px;border-top:1px solid var(--line)}
+.row>div{min-width:0}.row button{padding:2px 8px;font-size:.8rem;align-self:start}
+h1,h2,.big{font-family:"Space Grotesk",var(--f)}
+header{background:var(--hero);color:#fff;border-radius:14px;padding:18px}header .mute{color:#c3d8d9}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;text-align:center;font-size:.8rem}
+.big{display:block;font-size:1.7rem;color:var(--gold)}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}nav button{padding:9px 2px;font-size:.75rem;min-width:0}
+nav button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+.tab{display:grid;gap:14px}progress{width:100%;accent-color:var(--accent);height:12px}
+.today{border:2px solid var(--accent)}.note p{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main>
+<header><h1>My Study Tracker</h1><p class="mute" id="status">Loading your progress…</p>
+<div class="stats"><div><span class="big" id="days">–</span>days to exam</div><div><span class="big" id="streak">0</span>day streak</div><div><span class="big" id="week">0</span>pages this week</div></div></header>
+<nav><button type="button" data-t="today" aria-pressed="true">Today</button><button type="button" data-t="books" aria-pressed="false">Books</button><button type="button" data-t="plan" aria-pressed="false">Timetable</button><button type="button" data-t="notes" aria-pressed="false">Notes</button><button type="button" data-t="past" aria-pressed="false">Progress</button></nav>
+<p class="mute" id="msg" role="status"></p>
+<div class="tab" id="t-today">
+<section><h2>Today's goal</h2><progress id="goal" max="26" value="0"></progress><p class="mute" id="goaltext"></p><p id="todayplan"></p></section>
+<section><h2>Do next</h2><div id="next"></div></section>
+<section><h2>Save what you studied</h2>
+<form id="form">
+<label for="slot">Session</label><select id="slot"><option value="a">Afternoon (Grade 12)</option><option value="n">Night (Grade 9–11)</option></select>
+<div class="two"><div><label for="grade">Grade</label><select id="grade"><option>12</option><option>11</option><option>10</option><option>9</option></select></div>
+<div><label for="subject">Subject</label><select id="subject"><option>Math</option><option>Physics</option><option>Chemistry</option><option>Biology</option></select></div></div>
+<div class="two"><div><label for="from">From page</label><input id="from" type="number" min="1" required></div>
+<div><label for="to">To page</label><input id="to" type="number" min="1" required></div></div>
+<label for="note">Note: what was hard?</label><textarea id="note" rows="2" maxlength="200"></textarea>
+<button class="main" id="save" disabled>Save session</button>
+</form></section>
+</div>
+<div class="tab" id="t-books" hidden>
+<section><label for="bgrade">Grade</label><select id="bgrade"><option>9</option><option>10</option><option>11</option><option selected>12</option></select><h2 style="margin-top:12px">Overall progress</h2><progress id="overall" value="0"></progress><p class="mute" id="overalltext"></p></section>
+<section><h2>Books</h2><p class="mute">Change a number to set the last page you have read.</p><div id="books"></div></section>
+</div>
+<div class="tab" id="t-plan" hidden>
+<section><h2>Weekly timetable</h2><p class="mute">Write a subject for each session, then save.</p><form id="planform"><div id="plan"></div><button class="main wait" disabled>Save timetable</button></form></section>
+</div>
+<div class="tab" id="t-notes" hidden>
+<section><h2>New note</h2><form id="noteform"><label for="ntitle">Title</label><input id="ntitle" required maxlength="60" placeholder="Math formulas"><label for="nbody">Note</label><textarea id="nbody" rows="5" required maxlength="1500"></textarea><button class="main wait" disabled>Save note</button></form></section>
+<section><h2>My notes</h2><div id="notes"></div></section>
+</div>
+<div class="tab" id="t-past" hidden>
+<section><h2>Backup</h2><p class="mute">Your data is stored only on this phone. Save a backup every week.</p><button type="button" id="backup">Download backup</button><label for="restore">Restore from a backup file (replaces current data)</label><input id="restore" type="file" accept=".json"></section>
+<section><h2>Exam date</h2><label for="exam">Choose your exam day</label><input id="exam" type="date" class="wait" disabled></section>
+<section><h2>Yesterday</h2><div id="yest"></div></section>
+<section><h2>History</h2><p class="mute" id="total"></p><div id="hist"></div></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),KEY="study-log";
+const MAX={9:{Math:311,Physics:138,Chemistry:152,Biology:153},10:{Math:335,Physics:217,Chemistry:202,Biology:150},11:{Math:120,Physics:308,Chemistry:295,Biology:243},12:{Math:306,Physics:154,Chemistry:245,Biology:325}};
+let progress={},log=[],ref=null,plan={},notes=[],exam="",busy=false;
+const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],todayIx=()=>(new Date().getDay()+6)%7;
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString("en-CA")};
+const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
+const latest=f=>[...log].reverse().find(f);
+const same=(g,s)=>e=>e.grade===g&&e.subject.toLowerCase()===s.trim().toLowerCase();
+const maxOf=(g,x)=>MAX[g]?.[x]||0;
+const readOf=(g,x)=>Math.min(maxOf(g,x),progress[g]?.[x]??Math.max(0,...log.filter(same(g,x)).map(e=>e.to)));
+const withRead=(g,x,v)=>({...progress,[g]:{...progress[g],[x]:v}});
+function pages(){const g=$("grade").value,x=$("subject").value,m=maxOf(g,x),r=readOf(g,x);$("from").max=$("to").max=m;$("from").value=Math.min(m,r+1);$("to").value=Math.min(m,r+13)}
+function fill(){const s=$("slot").value,p=latest(e=>e.slot===s);$("grade").value=p?p.grade:(s==="a"?"12":"9");$("subject").value=Object.keys(MAX[12]).find(x=>x.toLowerCase()===p?.subject.toLowerCase())||"Math";pages()}
+function row(e,del){const r=el("div","","row"),d=document.createElement("div");
+d.append(el("p",`Grade ${e.grade} ${e.subject}, pages ${e.from}–${e.to}`),el("p",`${e.date} · ${e.slot==="a"?"Afternoon":"Night"}${e.note?" · "+e.note:""}`,"mute"));r.append(d);
+if(del){const b=el("button","Delete");b.type="button";b.onclick=()=>{if(b.textContent==="Delete"){b.textContent="Tap again";return}store({log:log.filter(x=>x.id!==e.id),...(readOf(e.grade,e.subject)===e.to?{progress:withRead(e.grade,e.subject,e.from-1)}:{})})};r.append(b)}return r}
+function books(){const g=$("bgrade").value;let total=0,read=0;
+$("books").replaceChildren(...Object.entries(MAX[g]).map(([x,m])=>{const v=readOf(g,x),box=document.createElement("div"),l=el("label",`${x}: ${Math.round(v/m*100)}% (${v}/${m} pages)`),i=document.createElement("input"),bar=document.createElement("progress");total+=m;read+=v;
+i.id=l.htmlFor="b"+x;i.type="number";i.min=0;i.max=m;i.value=v;bar.max=m;bar.value=v;i.onchange=async()=>{const n=Math.min(m,Math.max(0,Math.floor(+i.value)||0));if(!await store({progress:withRead(g,x,n)}))i.value=v;else fill()};box.append(l,i,bar);return box}));
+$("overall").max=total;$("overall").value=read;$("overalltext").textContent=`${Math.round(read/total*100)}% (${read.toLocaleString()} / ${total.toLocaleString()} pages)`}
+$("bgrade").onchange=()=>books();
+function render(){books();extras();
+const n=$("next");n.replaceChildren();
+for(const [s,name] of [["a","Afternoon"],["n","Night"]]){const p=latest(e=>e.slot===s),done=log.some(e=>e.slot===s&&e.date===day()),r=el("div","","row"),d=document.createElement("div");
+d.append(el("p",name+(done?" ✓ done today":"")),el("p",p?(r=>{const m=maxOf(p.grade,p.subject),h=`${done?"Next time":"Now"}: Grade ${p.grade} ${p.subject}`;return m&&r>=m?h+" is finished. Choose your next book.":`${h}, pages ${r+1}–${m?Math.min(m,r+13):r+13}`})(readOf(p.grade,p.subject)):"Save your first session below.","mute"));
+if(p&&p.note)d.append(el("p","Your last note: "+p.note,"mute"));r.append(d);n.append(r)}
+const y=log.filter(e=>e.date===day(-1));$("yest").replaceChildren(...(y.length?y.map(e=>row(e)):[el("p","Nothing saved for yesterday.","mute")]));
+$("total").textContent=`${log.reduce((t,e)=>t+e.to-e.from+1,0)} pages read in total`;
+$("hist").replaceChildren(...[...log].reverse().slice(0,60).map(e=>row(e,true)))}
+async function store(change){if(busy)return false;busy=true;
+const next={log,plan,notes,exam,progress,...change};
+try{if(ref)await ref.set(next);else localStorage.setItem(KEY+"-all",JSON.stringify(next));({log,plan,notes,exam,progress}=next);$("msg").textContent="Saved ✓";render();return true}
+catch(e){$("msg").textContent="Could not save. Check your connection and try again.";return false}
+finally{busy=false}}
+function extras(){
+const dates=new Set(log.map(e=>e.date));let n=0,o=dates.has(day())?0:-1;while(dates.has(day(o-n)))n++;$("streak").textContent=n;
+const pagesOn=d=>log.filter(e=>e.date===d).reduce((t,e)=>t+e.to-e.from+1,0);
+let w=0;for(let i=0;i<=todayIx();i++)w+=pagesOn(day(-i));$("week").textContent=w;
+const t=pagesOn(day());$("goal").value=Math.min(t,26);$("goaltext").textContent=t>=26?`Goal reached: ${t} pages today`:`${t} of 26 pages today`;
+const p=plan[todayIx()]||{};$("todayplan").textContent=p.a||p.n?`Timetable today: afternoon ${p.a||"free"}, night ${p.n||"free"}`:"";
+$("days").textContent=exam?Math.max(0,Math.round((new Date(exam)-new Date(day()))/864e5)):"–";$("exam").value=exam;
+$("notes").replaceChildren(...(notes.length?[...notes].reverse().map(x=>{const r=el("div","","row note"),d=document.createElement("div"),b=el("button","Delete");d.append(el("strong",x.title),el("p",x.body),el("p",x.date,"mute"));b.type="button";b.onclick=()=>{if(b.textContent==="Delete"){b.textContent="Tap again";return}store({notes:notes.filter(y=>y.id!==x.id)})};r.append(d,b);return r}):[el("p","No notes yet. Add formulas or things to review.","mute")]))}
+function drawPlan(){$("plan").replaceChildren(...DAYS.map((name,i)=>{const box=el("div","","two");
+for(const [k,label] of [["a","afternoon"],["n","night"]]){const w=document.createElement("div"),l=el("label",`${name.slice(0,3)} ${label}`),x=document.createElement("input");x.id=l.htmlFor=`p${i}${k}`;x.maxLength=30;x.value=plan[i]?.[k]||"";if(i===todayIx())x.className="today";w.append(l,x);box.append(w)}return box}))}
+$("planform").onsubmit=ev=>{ev.preventDefault();store({plan:Object.fromEntries(DAYS.map((_,i)=>[i,{a:$(`p${i}a`).value.trim(),n:$(`p${i}n`).value.trim()}]))})};
+$("noteform").onsubmit=async ev=>{ev.preventDefault();const title=$("ntitle").value.trim(),body=$("nbody").value.trim();if(!title||!body)return;
+if(await store({notes:[...notes,{id:Date.now(),date:day(),title,body}]}))ev.target.reset()};
+$("exam").onchange=()=>store({exam:$("exam").value});
+$("backup").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({log,plan,notes,exam,progress})],{type:"application/json"}));a.download="study-backup-"+day()+".json";a.click()};
+$("restore").onchange=async ev=>{try{const d=JSON.parse(await ev.target.files[0].text());if(!Array.isArray(d.log))throw 0;await store({log:d.log,plan:d.plan||{},notes:d.notes||[],exam:d.exam||"",progress:d.progress||{}});drawPlan();fill()}catch(e){$("msg").textContent="That file is not a study backup."}ev.target.value=""};
+for(const b of document.querySelectorAll("nav button"))b.onclick=()=>{for(const x of document.querySelectorAll("nav button")){x.setAttribute("aria-pressed",x===b);$("t-"+x.dataset.t).hidden=x!==b}$("msg").textContent=""};
+$("slot").onchange=fill;$("grade").onchange=pages;$("subject").onchange=pages;
+$("from").onchange=()=>$("to").value=Math.min(+$("to").max,+$("from").value+12);
+$("form").onsubmit=async ev=>{ev.preventDefault();const from=+$("from").value,to=+$("to").value,subject=$("subject").value.trim();
+const g=$("grade").value,m=maxOf(g,subject);if(from<1||to<from||to>m){$("msg").textContent=`Use pages 1 to ${m}, with the last page the same as or after the first.`;return}
+if(await store({log:[...log,{id:Date.now(),date:day(),slot:$("slot").value,grade:g,subject,from,to,note:$("note").value.trim()}],progress:withRead(g,subject,Math.max(readOf(g,subject),to))})){$("note").value="";fill()}};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+async function start(){let where="Saved on this device only.";
+try{const db=await window.claude?.use("db"),user=await window.claude?.use("user"),id=await user?.id();
+if(db&&id){const r=db.doc("data/users/"+id+"/tracker"),s=await r.get();ref=r;const data=typeof s.data==="function"?s.data():s.data;({log=[],plan={},notes=[],exam="",progress={}}=data||{});where="Your progress is saved to your account."}}
+catch(e){ref=null;where="Could not reach your account. Reload to try again; saving now stays on this device."}
+if(!ref)try{const d=JSON.parse(localStorage.getItem(KEY+"-all"))||{log:JSON.parse(localStorage.getItem(KEY))||[]};({log=[],plan={},notes=[],exam="",progress={}}=d)}catch(e){}
+$("status").textContent=where;$("save").disabled=false;for(const x of document.querySelectorAll(".wait"))x.disabled=false;drawPlan();fill();render()}
+$("slot").value=new Date().getHours()>=18?"n":"a";render();start();
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");navigator.storage?.persist?.()</script>
+</body>
+</html>
