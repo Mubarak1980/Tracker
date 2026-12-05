@@ -55,6 +55,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:10px}th,td{
 <div><label for="subject">Subject</label><select id="subject"><option>Math</option><option>Physics</option><option>Chemistry</option><option>Biology</option></select></div></div>
 <div class="two"><div><label for="from">From page</label><input id="from" type="number" min="1" required></div>
 <div><label for="to">To page</label><input id="to" type="number" min="1" required></div></div>
+<label for="unit">Unit</label><input id="unit" maxlength="60" placeholder="Example: Unit 1">
 <label for="note">Note: what was hard?</label><textarea id="note" rows="2" maxlength="200"></textarea>
 <button class="main" id="save" disabled>Save session</button>
 </form></section>
@@ -99,10 +100,10 @@ if(!x)return null;
 const lower=["9","10","11"],typed=text.match(/\b(9|10|11|12)\b/)?.[1],prev=latest(e=>e.slot===s&&e.subject.toLowerCase()===x.toLowerCase())?.grade;
 const g=typed||(s==="a"?"12":prev&&readOf(prev,x)<maxOf(prev,x)?prev:lower.find(g=>readOf(g,x)<maxOf(g,x))||"11");
 return{g,x,r:readOf(g,x),m:maxOf(g,x)}}
-function pages(){const g=$("grade").value,x=$("subject").value,m=maxOf(g,x),r=readOf(g,x);$("from").max=$("to").max=m;$("from").value=Math.min(m,r+1);$("to").value=Math.min(m,r+13)}
+function pages(){const g=$("grade").value,x=$("subject").value;$("unit").value=latest(same(g,x))?.unit||"";const m=maxOf(g,x),r=readOf(g,x);$("from").max=$("to").max=m;$("from").value=Math.min(m,r+1);$("to").value=Math.min(m,r+13)}
 function fill(){const s=$("slot").value,t=task(s);$("grade").value=t?.g||(s==="a"?"12":"9");$("subject").value=t?.x||"Math";pages()}
 function row(e,del){const r=el("div","","row"),d=document.createElement("div");
-d.append(el("p",`Grade ${e.grade} ${e.subject}, pages ${e.from}–${e.to}`),el("p",`${e.date} · ${e.slot==="a"?"Afternoon":"Night"}${e.note?" · "+e.note:""}`,"mute"));r.append(d);
+d.append(el("p",`Grade ${e.grade} ${e.subject}${e.unit?", "+e.unit:""}, pages ${e.from}–${e.to}`),el("p",`${e.date} · ${e.slot==="a"?"Afternoon":"Night"}${e.note?" · "+e.note:""}`,"mute"));r.append(d);
 if(del){const b=el("button","Delete");b.type="button";b.onclick=()=>{if(b.textContent==="Delete"){b.textContent="Tap again";return}store({log:log.filter(x=>x.id!==e.id),...(readOf(e.grade,e.subject)===e.to?{progress:withRead(e.grade,e.subject,e.from-1)}:{})})};r.append(b)}return r}
 function books(){const g=$("bgrade").value;let total=0,read=0;
 $("books").replaceChildren(...Object.entries(MAX[g]).map(([x,m])=>{const v=readOf(g,x),box=document.createElement("div"),l=el("label",`${x}: ${Math.round(v/m*100)}% (${v}/${m} pages)`),i=document.createElement("input"),bar=document.createElement("progress");total+=m;read+=v;
@@ -114,6 +115,7 @@ const n=$("next");n.replaceChildren();
 for(const [s,name] of [["a","Afternoon"],["n","Night"]]){const t=task(s),p=latest(e=>e.slot===s),done=log.some(e=>e.slot===s&&e.date===day()),r=el("div","","row"),d=document.createElement("div");
 const what=!t?"Add a subject in Timetable, or save a session below.":t.other?t.other:t.r>=t.m?`Grade ${t.g} ${t.x} is finished. Choose another book.`:`Grade ${t.g} ${t.x}, pages ${t.r+1}–${Math.min(t.m,t.r+13)}`;
 d.append(el("p",name+(done?" ✓ done today":"")),el("strong",(done?"Done. If you read more: ":"Read: ")+what));
+const u=t&&!t.other?latest(same(t.g,t.x))?.unit:"";if(u)d.append(el("p","Last unit: "+u));
 if(p&&p.note)d.append(el("p","Your last note: "+p.note,"mute"));r.append(d);n.append(r)}
 const y=log.filter(e=>e.date===day(-1));$("yest").replaceChildren(...(y.length?y.map(e=>row(e)):[el("p","Nothing saved for yesterday.","mute")]));
 $("total").textContent=`${log.reduce((t,e)=>t+e.to-e.from+1,0)} pages read in total`;
@@ -142,7 +144,7 @@ $("slot").onchange=fill;$("grade").onchange=pages;$("subject").onchange=pages;
 $("from").onchange=()=>$("to").value=Math.min(+$("to").max,+$("from").value+12);
 $("form").onsubmit=async ev=>{ev.preventDefault();const from=+$("from").value,to=+$("to").value,subject=$("subject").value.trim();
 const g=$("grade").value,m=maxOf(g,subject);if(from<1||to<from||to>m){$("msg").textContent=`Use pages 1 to ${m}, with the last page the same as or after the first.`;return}
-if(await store({log:[...log,{id:Date.now(),date:day(),slot:$("slot").value,grade:g,subject,from,to,note:$("note").value.trim()}],progress:withRead(g,subject,Math.max(readOf(g,subject),to))})){$("note").value="";fill()}};
+if(await store({log:[...log,{id:Date.now(),date:day(),slot:$("slot").value,grade:g,subject,from,to,unit:$("unit").value.trim(),note:$("note").value.trim()}],progress:withRead(g,subject,Math.max(readOf(g,subject),to))})){$("note").value="";fill()}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
 async function start(){let where="Saved on this device only.";
 try{const db=await window.claude?.use("db"),user=await window.claude?.use("user"),id=await user?.id();
