@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10333a">
+<meta name="theme-color" content="#1e3a5f">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>My Study Tracker</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
 <style>
 /* Layout: one phone column: next, log form, yesterday, history */
-:root{--bg:#f2f6f5;--card:#fff;--fg:#14262b;--mute:#566a70;--line:#d3dfdd;--accent:#0b6e69;--on:#fff;--f:Inter,system-ui,sans-serif;--hero:#10333a;--gold:#f2b84b}
+:root{--bg:#f2f6f5;--card:#fff;--fg:#14262b;--mute:#566a70;--line:#d3dfdd;--accent:#0b6e69;--on:#fff;--f:Inter,system-ui,sans-serif;--hero:#1e3a5f;--gold:#f2b84b}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1d;--card:#172428;--fg:#e6f0ef;--mute:#9bb0b4;--line:#2b3d42;--accent:#5cc8bd;--on:#082422;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0f1a1d;--card:#172428;--fg:#e6f0ef;--mute:#9bb0b4;--line:#2b3d42;--accent:#5cc8bd;--on:#082422;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--f)}
@@ -53,15 +53,36 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;grid-template-columns:repea
 nav button{border:0;color:var(--mute);display:grid;justify-items:center;gap:2px;font-size:.72rem;padding:6px 0}
 nav button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-:root,:root[data-theme],:root:not([data-theme="light"]){--bg:#16332b;--card:#1e4237;--fg:#f4f1e4;--mute:#b9ccbf;--line:#5d8273;--accent:#ffd866;--on:#16332b;--hero:#12291f;color-scheme:dark}
-h1,h2,.big,.card .sub,summary{font-family:"Patrick Hand",cursive}h1{font-size:2rem}h2{font-size:1.4rem}
-header{background:none;border:2px dashed var(--line);border-radius:6px;text-align:center}header .mute{color:var(--mute)}.big{font-size:2.3rem;color:var(--accent)}
-section{border:2px solid var(--line);border-radius:6px}#next-box{border:0}
-.Math{--s:#8fd3ff}.Physics{--s:#d9b8ff}.Chemistry{--s:#ffb38a}.Biology{--s:#a6efa0}.Review{--s:#f4f1e4}
-.card{background:none;color:var(--fg);border:3px dashed var(--s);border-radius:8px;text-align:center}
-.card .sub{font-size:2rem;color:var(--s)!important}
-.card button{background:var(--s);border-color:var(--s);color:#12291f;border-radius:6px}
-button,input,select,textarea{border-radius:6px}nav{background:var(--hero)}th{color:var(--accent)}
+:root{--bg:#f6f7f9;--card:#fff;--fg:#111827;--mute:#5b6474;--line:#e3e6eb;--accent:#1e3a5f;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1116;--card:#171b22;--fg:#eceef2;--mute:#9aa3b2;--line:#2a303b;--accent:#9dbbe6;--on:#0e1116}}
+body{font-size:16px}h1{font-size:1.35rem}h2{font-size:1rem}
+header{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px}header .mute{color:var(--mute)}
+.stats{border-top:1px solid var(--line);padding-top:12px;color:var(--mute)}.big{color:var(--accent)}
+section,button,input,select,textarea{border-radius:8px}
+.card{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card>p:first-child{color:var(--mute);font-size:.9rem}.card>p:first-child::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--s);margin-right:8px}
+.card .sub{font-size:1.3rem;font-weight:700;color:var(--fg)!important}
+.card button{background:var(--accent);border-color:var(--accent);color:var(--on);border-radius:8px;font-size:1rem;min-height:46px}
+nav button[aria-pressed="true"]{background:none;color:var(--accent);font-weight:600}
+th{background:var(--bg);color:var(--mute)}th,td{border-width:0 0 1px}.now td{background:var(--accent);color:var(--on)}
+
+:root{--bg:#f3f5f9;--shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--shadow:none}}
+body{background:var(--bg)}
+header{background:linear-gradient(135deg,#1e3a5f,#2c5282);color:#fff;border:0;border-radius:16px;box-shadow:var(--shadow)}
+header .mute{color:#c7d6ea}header .stats{border-top:1px solid rgba(255,255,255,.2);color:#c7d6ea}header .big{color:#fbbf24}
+section{box-shadow:var(--shadow);border:0;border-radius:14px}#next-box{box-shadow:none}
+.card{box-shadow:var(--shadow);border:0;border-radius:14px;position:relative}
+.card>p:first-child{display:inline-block;background:color-mix(in srgb,var(--s) 14%,var(--card));color:var(--s);font-weight:600;padding:3px 12px;border-radius:999px;font-size:.8rem}
+.card>p:first-child::before{display:none}
+.card .sub{margin-top:8px}
+.card button{background:var(--accent);box-shadow:0 2px 6px rgba(30,58,95,.3)}
+button.main{background:var(--accent);color:var(--on)}
+nav{box-shadow:0 -4px 16px rgba(16,24,40,.08);border-top:0}
+nav button[aria-pressed="true"]{background:none;color:var(--accent);box-shadow:inset 0 3px 0 var(--accent);border-radius:0}
+.row button{white-space:nowrap;flex:none}
+th{background:#1e3a5f;color:#fff}.now td{background:#fef3c7;color:#1e3a5f;border-color:#fcd34d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){th{background:#243044}.now td{background:#243b5e;color:#e6efff}header{background:linear-gradient(135deg,#16283f,#1f3a5c)}}}
 </style>
 </head>
 <body>
@@ -162,7 +183,7 @@ const pagesOn=d=>log.filter(e=>e.date===d).reduce((t,e)=>t+e.to-e.from+1,0);
 let w=0;for(let i=0;i<=todayIx();i++)w+=pagesOn(day(-i));$("week").textContent=w;
 const t=pagesOn(day());$("goal").value=Math.min(t,26);$("goaltext").textContent=t>=26?`Goal reached: ${t} pages today`:`${t} of 26 pages today`;
 $("days").textContent=exam?Math.max(0,Math.round((new Date(exam)-new Date(day()))/864e5)):"–";$("exam").value=exam;
-$("notes").replaceChildren(...(notes.length?[...notes].reverse().map(x=>{const r=el("div","","row note"),d=document.createElement("div"),b=el("button","Delete");d.append(el("strong",x.title),el("p",x.body),el("p",x.date,"mute"));b.type="button";b.onclick=()=>{if(b.textContent==="Delete"){b.textContent="Tap again";return}store({notes:notes.filter(y=>y.id!==x.id)})};r.append(d,b);return r}):[el("p","No notes yet. Add formulas or things to review.","mute")]))}
+$("notes").replaceChildren(...(notes.length?[...notes].reverse().map(x=>{const r=el("div","","row note"),d=document.createElement("div"),b=el("button","Delete");d.append(el("strong",x.title),el("p",x.body),el("p",x.date,"mute"));b.type="button";b.onclick=()=>{if(b.textContent==="Delete"){b.textContent="Tap again";return}store({notes:notes.filter(y=>y.id!==x.id)})};r.append(d);return r}):[el("p","No notes yet. Add formulas or things to review.","mute")]))}
 function drawPlan(){const t=document.createElement("table"),line=(cells,tag,c)=>{const r=t.insertRow();if(c)r.className=c;for(const x of cells)r.append(el(tag,x))};
 line(["Day","Afternoon (G12)","Night (G9–11)"],"th");DAYS.forEach((name,i)=>line([name.slice(0,3),...(i===6?["Review week","Review mistakes"]:FIXED[i])],"td",i===todayIx()?"now":""));$("plan").replaceChildren(t)}
 $("noteform").onsubmit=async ev=>{ev.preventDefault();const title=$("ntitle").value.trim(),body=$("nbody").value.trim();if(!title||!body)return;
