@@ -10,6 +10,7 @@
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>My Study Tracker</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
+<script>(()=>{const m=matchMedia("(prefers-color-scheme: dark)"),f=()=>{document.documentElement.dataset.look=m.matches?"black":"ocean"};f();m.addEventListener("change",f)})()</script>
 <style>
 /* Layout: one phone column: next, log form, yesterday, history */
 :root{--bg:#f2f6f5;--card:#fff;--fg:#14262b;--mute:#566a70;--line:#d3dfdd;--accent:#0b6e69;--on:#fff;--f:Inter,system-ui,sans-serif;--hero:#1e3a5f;--gold:#f2b84b}
@@ -83,16 +84,67 @@ nav button[aria-pressed="true"]{background:none;color:var(--accent);box-shadow:i
 .row button{white-space:nowrap;flex:none}
 th{background:#1e3a5f;color:#fff}.now td{background:#fef3c7;color:#1e3a5f;border-color:#fcd34d}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){th{background:#243044}.now td{background:#243b5e;color:#e6efff}header{background:linear-gradient(135deg,#16283f,#1f3a5c)}}}
+html[data-look="ocean"][data-look]:root:not([data-theme="zz"]){--bg:#e8f4f8;--card:#fff;--fg:#0c2a38;--mute:#55707e;--line:#d3e6ec;--accent:#0e7490;--on:#fff;--h1:#06b6d4;--h2:#2563eb;--ring:#0891b2;color-scheme:light}
+html[data-look="sunrise"][data-look]:root:not([data-theme="zz"]){--bg:#fff3ea;--card:#fff;--fg:#3a1f14;--mute:#8a6a5b;--line:#f3dccd;--accent:#ea580c;--on:#fff;--h1:#fb923c;--h2:#e11d48;--ring:#ea580c;color-scheme:light}
+html[data-look="night"][data-look]:root:not([data-theme="zz"]){--bg:#0a0e1c;--card:#151b30;--fg:#e8ecff;--mute:#9aa5c9;--line:#262e4a;--accent:#a5b4fc;--on:#0a0e1c;--h1:#6366f1;--h2:#a855f7;--ring:#fbbf24;color-scheme:dark}
+
+html[data-look][data-look] body{background:var(--bg);color:var(--fg)}
+html[data-look][data-look] header{background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff;border:0;border-radius:26px;padding:22px 18px;box-shadow:0 12px 30px color-mix(in srgb,var(--h2) 35%,transparent)}
+html[data-look][data-look] .hello{margin:0;font-size:.95rem;opacity:.9}
+html[data-look][data-look] header h1{font-size:1.7rem;color:#fff}
+html[data-look][data-look] header .mute{color:rgba(255,255,255,.88)}
+html[data-look][data-look] header .stats{background:rgba(255,255,255,.18);border:0;border-radius:18px;padding:12px 6px;color:#fff}
+html[data-look][data-look] header .big{color:#fff;font-size:1.9rem;background:none;-webkit-text-fill-color:#fff}
+html[data-look][data-look] section{background:var(--card);border:0;border-radius:20px;box-shadow:0 2px 14px color-mix(in srgb,var(--fg) 10%,transparent)}
+html[data-look][data-look] #next-box{background:none;box-shadow:none}
+html[data-look][data-look] h2{color:var(--fg)}
+.goalbox{display:flex;align-items:center;gap:18px}.goalbox>div:last-child{flex:1;min-width:0}
+.goalring{--p:0;flex:none;width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--ring) calc(var(--p)*1%),color-mix(in srgb,var(--fg) 12%,transparent) 0);display:grid;place-items:center;position:relative}
+.goalring::before{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--card)}
+.gr-in{position:relative;text-align:center;line-height:1.1}.gr-in b{display:block;font-size:1.8rem;font-family:"Space Grotesk",sans-serif}.gr-in small{color:var(--mute)}
+#goal{display:none}
+html[data-look][data-look] .card{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center;background:var(--card);color:var(--fg);border:0;border-radius:22px;padding:18px;box-shadow:0 4px 18px color-mix(in srgb,var(--s) 25%,transparent)}
+html[data-look][data-look] .card>*{grid-column:2;min-width:0}
+html[data-look][data-look] .card .ic{grid-column:1;grid-row:1/span 3;width:58px;height:58px;border-radius:18px;background:var(--s);color:#fff;display:grid;place-items:center;font:700 1.5rem "Space Grotesk",sans-serif}
+.Math .ic::before{content:"π"}.Physics .ic::before{content:"Φ"}.Chemistry .ic::before{content:"H₂O";font-size:.85rem}.Biology .ic::before{content:"DNA";font-size:.85rem}.Review .ic::before{content:"✓"}
+html[data-look][data-look] .card .sub{font-size:1.35rem;color:var(--fg)!important;margin-top:6px}
+html[data-look][data-look] .card button{grid-column:1/-1;background:linear-gradient(135deg,var(--h1),var(--h2));border:0;color:#fff;border-radius:14px;min-height:50px;box-shadow:none}
+html[data-look][data-look] button.main{background:linear-gradient(135deg,var(--h1),var(--h2));border:0;color:#fff}
+html[data-look][data-look] nav{background:var(--card);border-top:0;box-shadow:0 -6px 20px color-mix(in srgb,var(--fg) 10%,transparent)}
+html[data-look][data-look] nav button{color:var(--mute);box-shadow:none;border-radius:14px}
+html[data-look][data-look] nav button[aria-pressed="true"]{background:color-mix(in srgb,var(--h1) 18%,transparent);color:var(--accent);font-weight:700;box-shadow:none}
+html[data-look][data-look] th{background:var(--h1);color:#fff}
+html[data-look][data-look] .now td{background:color-mix(in srgb,var(--h1) 22%,var(--card));color:var(--fg);border-color:var(--line)}
+html[data-look][data-look] td,html[data-look][data-look] th{border-color:var(--line)}
+html[data-look][data-look] input,html[data-look][data-look] select,html[data-look][data-look] textarea{background:var(--bg);color:var(--fg);border-color:var(--line)}
+html[data-look][data-look] progress{accent-color:var(--h1)}
+html[data-look][data-look] .ring span{background:var(--card)}
+.looks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lookbtn[aria-pressed="true"]{background:var(--h1);border-color:var(--h1);color:#fff;font-weight:700}
+
+html[data-look="black"][data-look]:root:not([data-theme="zz"]){--bg:#000;--card:#121212;--fg:#f5f5f5;--mute:#a3a3a3;--line:#2a2a2a;--accent:#f5c451;--on:#000;--h1:#f5c451;--h2:#f59e0b;--ring:#f5c451;color-scheme:dark}
+html[data-look="black"][data-look] header{background:linear-gradient(160deg,#1c1c1c,#0a0a0a);border:1px solid #333;box-shadow:0 0 0 1px #000,0 12px 30px rgba(245,196,81,.12)}
+html[data-look="black"][data-look] header .stats{background:rgba(255,255,255,.07)}
+html[data-look="black"][data-look] header .big{color:#f5c451;-webkit-text-fill-color:#f5c451}
+html[data-look="black"][data-look] section{box-shadow:none;border:1px solid #232323}
+html[data-look="black"][data-look] .card{box-shadow:none;border:1px solid color-mix(in srgb,var(--s) 55%,#000)}
+html[data-look="black"][data-look] .card button,html[data-look="black"][data-look] button.main,html[data-look="black"][data-look] .lookbtn[aria-pressed="true"]{background:linear-gradient(135deg,#f5c451,#f59e0b);color:#000;border:0}
+html[data-look="black"][data-look] nav{background:#0a0a0a;box-shadow:0 -1px 0 #262626}
+html[data-look="black"][data-look] nav button[aria-pressed="true"]{background:rgba(245,196,81,.16);color:#f5c451}
+html[data-look="black"][data-look] th{background:#f5c451;color:#000}
+html[data-look="black"][data-look] .now td{background:rgba(245,196,81,.18);color:#fff}
+html[data-look="black"][data-look] .goalring::before{background:#121212}
+.looks{grid-template-columns:repeat(2,1fr)}
 </style>
 </head>
 <body>
 <main>
-<header><h1>My Study Tracker</h1><p class="mute" id="status">Loading your progress…</p>
+<header><p class="hello" id="hello"></p><h1>My Study Tracker</h1><p class="mute" id="status">Loading your progress…</p>
 <div class="stats"><div><span class="big" id="days">–</span>days to exam</div><div><span class="big" id="streak">0</span>day streak</div><div><span class="big" id="week">0</span>pages this week</div></div></header>
 <nav><button type="button" data-t="today" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Today</button><button type="button" data-t="books" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 012 2v13a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v13a2 2 0 012-2h6z"/></svg>Books</button><button type="button" data-t="plan" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>Timetable</button><button type="button" data-t="notes" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>Notes</button><button type="button" data-t="past" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button></nav>
 <p class="mute" id="msg" role="status"></p>
 <div class="tab" id="t-today">
-<section><h2>Today's goal</h2><progress id="goal" max="26" value="0"></progress><p class="mute" id="goaltext"></p></section>
+<section class="goalbox"><div class="goalring" id="goalring"><div class="gr-in"><b id="gr">0</b><small>pages</small></div></div><div><h2>Today's goal</h2><progress id="goal" max="26" value="0"></progress><p class="mute" id="goaltext"></p></div></section>
 <section id="next-box"><h2>Read today</h2><div id="next"></div></section>
 <section><h2>Subject progress</h2><div class="rings" id="rings"></div></section>
 <section><details><summary>Change pages, add unit or note</summary>
@@ -121,6 +173,7 @@ th{background:#1e3a5f;color:#fff}.now td{background:#fef3c7;color:#1e3a5f;border
 <div class="tab" id="t-past" hidden>
 <section><h2>Online saving</h2><p class="mute" id="syncmsg">Checking…</p><button type="button" id="signin" disabled>Sign in with Google</button></section>
 <section><h2>Backup</h2><p class="mute">A spare copy of your data. Save a backup every week.</p><button type="button" id="backup">Download backup</button><label for="restore">Restore from a backup file (replaces current data)</label><input id="restore" type="file" accept=".json"></section>
+
 <section><h2>Exam date</h2><label for="exam">Choose your exam day</label><input id="exam" type="date" class="wait" disabled></section>
 <section><h2>Yesterday</h2><div id="yest"></div></section>
 <section><h2>History</h2><p class="mute" id="total"></p><div id="hist"></div></section>
@@ -161,7 +214,7 @@ $("bgrade").onchange=()=>books();
 function render(){books();extras();
 const n=$("next");n.replaceChildren();
 for(const [s,name] of [["a","Afternoon"],["n","Night"]]){const t=task(s),done=log.some(e=>e.slot===s&&e.date===day()),book=t&&!t.other,left=book&&t.r<t.m,c=el("div","","card "+(book?t.x:"Review"));
-c.append(el("p",name+(done?" · ✓ done today":"")));
+c.append(el("p",name+(done?" · ✓ done today":"")),el("div","","ic"));
 if(book){c.append(el("p",`Grade ${t.g} ${t.x}`,"big sub"),el("p",left?`${done?"Next":"Pages"} ${t.r+1}–${Math.min(t.m,t.r+13)}`:"Book finished"));c.querySelector(".sub").style.color="#fff";const last=latest(same(t.g,t.x));if(last?.unit)c.append(el("p","Last unit: "+last.unit));if(last?.note)c.append(el("p","Your note: "+last.note))}
 else c.append(el("p",t?.other||"Choose a subject below","big sub"));
 if(left&&!done){const x=el("button","Done");x.type="button";const label=`Tap again to save pages ${t.r+1}–${Math.min(t.m,t.r+13)}`;
@@ -181,7 +234,7 @@ function extras(){
 const dates=new Set(log.map(e=>e.date));let n=0,o=dates.has(day())?0:-1;while(dates.has(day(o-n)))n++;$("streak").textContent=n;
 const pagesOn=d=>log.filter(e=>e.date===d).reduce((t,e)=>t+e.to-e.from+1,0);
 let w=0;for(let i=0;i<=todayIx();i++)w+=pagesOn(day(-i));$("week").textContent=w;
-const t=pagesOn(day());$("goal").value=Math.min(t,26);$("goaltext").textContent=t>=26?`Goal reached: ${t} pages today`:`${t} of 26 pages today`;
+const t=pagesOn(day());$("goal").value=Math.min(t,26);$("goalring").style.setProperty("--p",Math.min(t,26)/26*100);$("gr").textContent=t;{const h=new Date().getHours();$("hello").textContent=h<12?"Good morning":h<18?"Good afternoon":"Good evening"}$("goaltext").textContent=t>=26?`Goal reached: ${t} pages today`:`${t} of 26 pages today`;
 $("days").textContent=exam?Math.max(0,Math.round((new Date(exam)-new Date(day()))/864e5)):"–";$("exam").value=exam;
 $("notes").replaceChildren(...(notes.length?[...notes].reverse().map(x=>{const r=el("div","","row note"),d=document.createElement("div"),b=el("button","Delete");d.append(el("strong",x.title),el("p",x.body),el("p",x.date,"mute"));b.type="button";b.onclick=()=>{if(b.textContent==="Delete"){b.textContent="Tap again";return}store({notes:notes.filter(y=>y.id!==x.id)})};r.append(d);return r}):[el("p","No notes yet. Add formulas or things to review.","mute")]))}
 function drawPlan(){const t=document.createElement("table"),line=(cells,tag,c)=>{const r=t.insertRow();if(c)r.className=c;for(const x of cells)r.append(el(tag,x))};
@@ -191,6 +244,7 @@ if(await store({notes:[...notes,{id:Date.now(),date:day(),title,body}]}))ev.targ
 $("exam").onchange=()=>store({exam:$("exam").value});
 $("backup").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({log,plan,notes,exam,progress})],{type:"application/json"}));a.download="study-backup-"+day()+".json";a.click()};
 $("restore").onchange=async ev=>{try{const d=JSON.parse(await ev.target.files[0].text());if(!Array.isArray(d.log))throw 0;await store({log:d.log,plan:d.plan||{},notes:d.notes||[],exam:d.exam||"",progress:d.progress||{}});drawPlan();fill()}catch(e){$("msg").textContent="That file is not a study backup."}ev.target.value=""};
+
 for(const b of document.querySelectorAll("nav button"))b.onclick=()=>{for(const x of document.querySelectorAll("nav button")){x.setAttribute("aria-pressed",x===b);$("t-"+x.dataset.t).hidden=x!==b}$("msg").textContent=""};
 $("slot").onchange=fill;$("grade").onchange=pages;$("subject").onchange=pages;
 $("from").onchange=()=>$("to").value=Math.min(+$("to").max,+$("from").value+12);
