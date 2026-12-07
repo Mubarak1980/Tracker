@@ -135,6 +135,11 @@ html[data-look="black"][data-look] th{background:#f5c451;color:#000}
 html[data-look="black"][data-look] .now td{background:rgba(245,196,81,.18);color:#fff}
 html[data-look="black"][data-look] .goalring::before{background:#121212}
 .looks{grid-template-columns:repeat(2,1fr)}
+
+html[data-look][data-look] .now td{background:var(--h2);color:#fff;font-weight:700;font-size:1rem;border-color:var(--h2)}
+html[data-look="black"][data-look] .now td{background:#f5c451;color:#000;border-color:#f5c451}
+html[data-look][data-look] .now td:first-child{box-shadow:inset 6px 0 0 rgba(0,0,0,.35)}
+html[data-look="black"][data-look] th{background:#1f1f1f;color:#f5c451}
 </style>
 </head>
 <body>
@@ -238,7 +243,7 @@ const t=pagesOn(day());$("goal").value=Math.min(t,26);$("goalring").style.setPro
 $("days").textContent=exam?Math.max(0,Math.round((new Date(exam)-new Date(day()))/864e5)):"–";$("exam").value=exam;
 $("notes").replaceChildren(...(notes.length?[...notes].reverse().map(x=>{const r=el("div","","row note"),d=document.createElement("div"),b=el("button","Delete");d.append(el("strong",x.title),el("p",x.body),el("p",x.date,"mute"));b.type="button";b.onclick=()=>{if(b.textContent==="Delete"){b.textContent="Tap again";return}store({notes:notes.filter(y=>y.id!==x.id)})};r.append(d);return r}):[el("p","No notes yet. Add formulas or things to review.","mute")]))}
 function drawPlan(){const t=document.createElement("table"),line=(cells,tag,c)=>{const r=t.insertRow();if(c)r.className=c;for(const x of cells)r.append(el(tag,x))};
-line(["Day","Afternoon (G12)","Night (G9–11)"],"th");DAYS.forEach((name,i)=>line([name.slice(0,3),...(i===6?["Review week","Review mistakes"]:FIXED[i])],"td",i===todayIx()?"now":""));$("plan").replaceChildren(t)}
+line(["Day","Afternoon (G12)","Night (G9–11)"],"th");DAYS.forEach((name,i)=>line([name.slice(0,3)+(i===todayIx()?" · today":""),...(i===6?["Review week","Review mistakes"]:FIXED[i])],"td",i===todayIx()?"now":""));$("plan").replaceChildren(t)}
 $("noteform").onsubmit=async ev=>{ev.preventDefault();const title=$("ntitle").value.trim(),body=$("nbody").value.trim();if(!title||!body)return;
 if(await store({notes:[...notes,{id:Date.now(),date:day(),title,body}]}))ev.target.reset()};
 $("exam").onchange=()=>store({exam:$("exam").value});
