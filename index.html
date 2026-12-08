@@ -228,9 +228,9 @@ x.onclick=async()=>{if(x.textContent==="Done"){x.textContent=label;return}const 
 if(await store({log:[...log,{id:Date.now(),date:day(),slot:s,grade:t.g,subject:t.x,from:t.r+1,to,unit:latest(same(t.g,t.x))?.unit||"",note:""}],progress:withRead(t.g,t.x,to)}))fill()};c.append(x)}
 n.append(c)}
 $("rings").replaceChildren(...Object.keys(MAX[12]).map(x=>{let r=0,m=0;for(const g in MAX){r+=readOf(g,x);m+=MAX[g][x]}const v=Math.round(r/m*100),w=el("div","",x),o=el("div","","ring"),i=el("span",v+"%");o.style.setProperty("--p",v);o.append(i);w.append(o,el("div",x));return w}));
-const y=log.filter(e=>e.date===day(-1));$("yest").replaceChildren(...(y.length?y.map(e=>row(e)):[el("p","Nothing saved for yesterday.","mute")]));
+const y=log.filter(e=>e.date===day(-1));$("yest").replaceChildren(...(y.length?y.map(e=>row(e,true)):[el("p","Nothing saved for yesterday.","mute")]));
 $("total").textContent=`${log.reduce((t,e)=>t+e.to-e.from+1,0)} pages read in total`;
-$("hist").replaceChildren(...[...log].reverse().slice(0,60).map(e=>row(e)))}
+$("hist").replaceChildren(...[...log].reverse().slice(0,60).map(e=>row(e,e.date>=day(-1))))}
 async function store(change){if(busy)return false;busy=true;
 const next={log,plan,notes,exam,progress,...change};
 try{if(ref)await ref.set(next);else localStorage.setItem(KEY+"-all",JSON.stringify(next));({log,plan,notes,exam,progress}=next);$("msg").textContent="Saved ✓";render();return true}
