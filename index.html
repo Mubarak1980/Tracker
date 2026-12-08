@@ -207,7 +207,8 @@ const lower=["9","10","11"],typed=text.match(/\b(9|10|11|12)\b/)?.[1],prev=lates
 const g=typed||(s==="a"?"12":prev&&readOf(prev,x)<maxOf(prev,x)?prev:lower.find(g=>readOf(g,x)<maxOf(g,x))||"11");
 return{g,x,r:readOf(g,x),m:maxOf(g,x)}}
 function pages(){const g=$("grade").value,x=$("subject").value;$("unit").value=latest(same(g,x))?.unit||"";const m=maxOf(g,x),r=readOf(g,x);$("from").max=$("to").max=m;$("from").value=Math.min(m,r+1);$("to").value=Math.min(m,r+13)}
-function fill(){const s=$("slot").value,t=task(s);$("grade").value=t?.g||(s==="a"?"12":"9");$("subject").value=t?.x||"Math";pages()}
+const doneToday=s=>log.some(e=>e.slot===s&&e.date===day());
+function fill(){const s=$("slot").value,t=task(s);$("save").textContent=doneToday(s)?"Already saved today":"Save session";$("grade").value=t?.g||(s==="a"?"12":"9");$("subject").value=t?.x||"Math";pages()}
 function row(e,del){const r=el("div","","row"),d=document.createElement("div");
 d.append(el("p",`Grade ${e.grade} ${e.subject}${e.unit?", "+e.unit:""}, pages ${e.from}–${e.to}`),el("p",`${e.date} · ${e.slot==="a"?"Afternoon":"Night"}${e.note?" · "+e.note:""}`,"mute"));r.append(d);
 if(del){const b=el("button","Delete");b.type="button";b.onclick=()=>{if(b.textContent==="Delete"){b.textContent="Tap again";return}store({log:log.filter(x=>x.id!==e.id),...(readOf(e.grade,e.subject)===e.to?{progress:withRead(e.grade,e.subject,e.from-1)}:{})})};r.append(b)}return r}
@@ -253,7 +254,7 @@ $("restore").onchange=async ev=>{try{const d=JSON.parse(await ev.target.files[0]
 for(const b of document.querySelectorAll("nav button"))b.onclick=()=>{for(const x of document.querySelectorAll("nav button")){x.setAttribute("aria-pressed",x===b);$("t-"+x.dataset.t).hidden=x!==b}$("msg").textContent=""};
 $("slot").onchange=fill;$("grade").onchange=pages;$("subject").onchange=pages;
 $("from").onchange=()=>$("to").value=Math.min(+$("to").max,+$("from").value+12);
-$("form").onsubmit=async ev=>{ev.preventDefault();const from=+$("from").value,to=+$("to").value,subject=$("subject").value.trim();
+$("form").onsubmit=async ev=>{ev.preventDefault();if(doneToday($("slot").value)){$("msg").textContent="This session is already saved for today. Come back tomorrow.";return}const from=+$("from").value,to=+$("to").value,subject=$("subject").value.trim();
 const g=$("grade").value,m=maxOf(g,subject);if(from<1||to<from||to>m){$("msg").textContent=`Use pages 1 to ${m}, with the last page the same as or after the first.`;return}
 if(await store({log:[...log,{id:Date.now(),date:day(),slot:$("slot").value,grade:g,subject,from,to,unit:$("unit").value.trim(),note:$("note").value.trim()}],progress:withRead(g,subject,Math.max(readOf(g,subject),to))})){$("note").value="";fill()}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
