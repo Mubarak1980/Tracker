@@ -26,6 +26,7 @@ input,select,textarea{box-sizing:border-box;width:100%;font:inherit;padding:9px;
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{font:inherit;padding:10px 14px;border:1px solid var(--accent);border-radius:6px;background:transparent;color:var(--accent);cursor:pointer}
 button.main{background:var(--accent);color:var(--on);width:100%;margin-top:12px;font-weight:600}
+button:disabled{opacity:.6;cursor:not-allowed}
 .row{display:flex;justify-content:space-between;gap:10px;padding-block:8px;border-top:1px solid var(--line)}
 .row>div{min-width:0}.row button{padding:2px 8px;font-size:.8rem;align-self:start}
 h1,h2,.big{font-family:"Space Grotesk",var(--f)}
@@ -84,9 +85,10 @@ nav button[aria-pressed="true"]{background:none;color:var(--accent);box-shadow:i
 .row button{white-space:nowrap;flex:none}
 th{background:#1e3a5f;color:#fff}.now td{background:#fef3c7;color:#1e3a5f;border-color:#fcd34d}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){th{background:#243044}.now td{background:#243b5e;color:#e6efff}header{background:linear-gradient(135deg,#16283f,#1f3a5c)}}}
+
+/* Looks: "ocean" (light phones) and "black" (dark phones), chosen by the script in <head> */
 html[data-look="ocean"][data-look]:root:not([data-theme="zz"]){--bg:#e8f4f8;--card:#fff;--fg:#0c2a38;--mute:#55707e;--line:#d3e6ec;--accent:#0e7490;--on:#fff;--h1:#06b6d4;--h2:#2563eb;--ring:#0891b2;color-scheme:light}
-html[data-look="sunrise"][data-look]:root:not([data-theme="zz"]){--bg:#fff3ea;--card:#fff;--fg:#3a1f14;--mute:#8a6a5b;--line:#f3dccd;--accent:#ea580c;--on:#fff;--h1:#fb923c;--h2:#e11d48;--ring:#ea580c;color-scheme:light}
-html[data-look="night"][data-look]:root:not([data-theme="zz"]){--bg:#0a0e1c;--card:#151b30;--fg:#e8ecff;--mute:#9aa5c9;--line:#262e4a;--accent:#a5b4fc;--on:#0a0e1c;--h1:#6366f1;--h2:#a855f7;--ring:#fbbf24;color-scheme:dark}
+html[data-look="black"][data-look]:root:not([data-theme="zz"]){--bg:#000;--card:#121212;--fg:#f5f5f5;--mute:#a3a3a3;--line:#2a2a2a;--accent:#f5c451;--on:#000;--h1:#f5c451;--h2:#f59e0b;--ring:#f5c451;color-scheme:dark}
 
 html[data-look][data-look] body{background:var(--bg);color:var(--fg)}
 html[data-look][data-look] header{background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff;border:0;border-radius:26px;padding:22px 18px;box-shadow:0 12px 30px color-mix(in srgb,var(--h2) 35%,transparent)}
@@ -114,32 +116,26 @@ html[data-look][data-look] nav{background:var(--card);border-top:0;box-shadow:0 
 html[data-look][data-look] nav button{color:var(--mute);box-shadow:none;border-radius:14px}
 html[data-look][data-look] nav button[aria-pressed="true"]{background:color-mix(in srgb,var(--h1) 18%,transparent);color:var(--accent);font-weight:700;box-shadow:none}
 html[data-look][data-look] th{background:var(--h1);color:#fff}
-html[data-look][data-look] .now td{background:color-mix(in srgb,var(--h1) 22%,var(--card));color:var(--fg);border-color:var(--line)}
 html[data-look][data-look] td,html[data-look][data-look] th{border-color:var(--line)}
 html[data-look][data-look] input,html[data-look][data-look] select,html[data-look][data-look] textarea{background:var(--bg);color:var(--fg);border-color:var(--line)}
 html[data-look][data-look] progress{accent-color:var(--h1)}
 html[data-look][data-look] .ring span{background:var(--card)}
-.looks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.lookbtn[aria-pressed="true"]{background:var(--h1);border-color:var(--h1);color:#fff;font-weight:700}
 
-html[data-look="black"][data-look]:root:not([data-theme="zz"]){--bg:#000;--card:#121212;--fg:#f5f5f5;--mute:#a3a3a3;--line:#2a2a2a;--accent:#f5c451;--on:#000;--h1:#f5c451;--h2:#f59e0b;--ring:#f5c451;color-scheme:dark}
 html[data-look="black"][data-look] header{background:linear-gradient(160deg,#1c1c1c,#0a0a0a);border:1px solid #333;box-shadow:0 0 0 1px #000,0 12px 30px rgba(245,196,81,.12)}
 html[data-look="black"][data-look] header .stats{background:rgba(255,255,255,.07)}
 html[data-look="black"][data-look] header .big{color:#f5c451;-webkit-text-fill-color:#f5c451}
 html[data-look="black"][data-look] section{box-shadow:none;border:1px solid #232323}
 html[data-look="black"][data-look] .card{box-shadow:none;border:1px solid color-mix(in srgb,var(--s) 55%,#000)}
-html[data-look="black"][data-look] .card button,html[data-look="black"][data-look] button.main,html[data-look="black"][data-look] .lookbtn[aria-pressed="true"]{background:linear-gradient(135deg,#f5c451,#f59e0b);color:#000;border:0}
+html[data-look="black"][data-look] .card button,html[data-look="black"][data-look] button.main{background:linear-gradient(135deg,#f5c451,#f59e0b);color:#000;border:0}
 html[data-look="black"][data-look] nav{background:#0a0a0a;box-shadow:0 -1px 0 #262626}
 html[data-look="black"][data-look] nav button[aria-pressed="true"]{background:rgba(245,196,81,.16);color:#f5c451}
-html[data-look="black"][data-look] th{background:#f5c451;color:#000}
-html[data-look="black"][data-look] .now td{background:rgba(245,196,81,.18);color:#fff}
-html[data-look="black"][data-look] .goalring::before{background:#121212}
-.looks{grid-template-columns:repeat(2,1fr)}
+html[data-look="black"][data-look] th{background:#1f1f1f;color:#f5c451}
+html[data-look][data-look] button:disabled{opacity:.6}
 
+/* Today row in the timetable: strong in both looks */
 html[data-look][data-look] .now td{background:var(--h2);color:#fff;font-weight:700;font-size:1rem;border-color:var(--h2)}
 html[data-look="black"][data-look] .now td{background:#f5c451;color:#000;border-color:#f5c451}
 html[data-look][data-look] .now td:first-child{box-shadow:inset 6px 0 0 rgba(0,0,0,.35)}
-html[data-look="black"][data-look] th{background:#1f1f1f;color:#f5c451}
 </style>
 </head>
 <body>
@@ -153,12 +149,13 @@ html[data-look="black"][data-look] th{background:#1f1f1f;color:#f5c451}
 <section id="next-box"><h2>Read today</h2><div id="next"></div></section>
 <section><h2>Subject progress</h2><div class="rings" id="rings"></div></section>
 <section><details><summary>Change pages, add unit or note</summary>
-<form id="form">
+<form id="form" novalidate>
 <label for="slot">Session</label><select id="slot"><option value="a">Afternoon (Grade 12)</option><option value="n">Night (Grade 9–11)</option></select>
 <div class="two"><div><label for="grade">Grade</label><select id="grade"><option>12</option><option>11</option><option>10</option><option>9</option></select></div>
 <div><label for="subject">Subject</label><select id="subject"><option>Math</option><option>Physics</option><option>Chemistry</option><option>Biology</option></select></div></div>
-<div class="two"><div><label for="from">From page</label><input id="from" type="number" min="1" required></div>
-<div><label for="to">To page</label><input id="to" type="number" min="1" required></div></div>
+<div class="two"><div><label for="from">From page</label><input id="from" type="number" inputmode="numeric" min="1" required></div>
+<div><label for="to">To page</label><input id="to" type="number" inputmode="numeric" min="1" required></div></div>
+<p class="mute" id="range"></p>
 <label for="unit">Unit</label><input id="unit" maxlength="60" placeholder="Example: Unit 1">
 <label for="note">Note: what was hard?</label><textarea id="note" rows="2" maxlength="200"></textarea>
 <button class="main" id="save" disabled>Save session</button>
@@ -197,6 +194,7 @@ const same=(g,s)=>e=>e.grade===g&&e.subject.toLowerCase()===s.trim().toLowerCase
 const maxOf=(g,x)=>MAX[g]?.[x]||0;
 const readOf=(g,x)=>Math.min(maxOf(g,x),progress[g]?.[x]??Math.max(0,...log.filter(same(g,x)).map(e=>e.to)));
 const withRead=(g,x,v)=>({...progress,[g]:{...progress[g],[x]:v}});
+const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
 function task(s){
 const text=FIXED[todayIx()][s==="a"?0:1],last=latest(e=>e.slot===s);
 let x=Object.keys(MAX[12]).find(k=>text.toLowerCase().includes(k.toLowerCase().slice(0,3)));
@@ -206,15 +204,19 @@ if(!x)return null;
 const lower=["9","10","11"],typed=text.match(/\b(9|10|11|12)\b/)?.[1],prev=latest(e=>e.slot===s&&e.subject.toLowerCase()===x.toLowerCase())?.grade;
 const g=typed||(s==="a"?"12":prev&&readOf(prev,x)<maxOf(prev,x)?prev:lower.find(g=>readOf(g,x)<maxOf(g,x))||"11");
 return{g,x,r:readOf(g,x),m:maxOf(g,x)}}
-function pages(){const g=$("grade").value,x=$("subject").value;$("unit").value=latest(same(g,x))?.unit||"";const m=maxOf(g,x),r=readOf(g,x);$("from").max=$("to").max=m;$("from").value=Math.min(m,r+1);$("to").value=Math.min(m,r+13)}
+/* Fill From/To for the chosen grade and subject. Always stays inside the book (1 to last page). */
+function pages(){const g=$("grade").value,x=$("subject").value;$("unit").value=latest(same(g,x))?.unit||"";
+const m=maxOf(g,x),r=readOf(g,x),from=clamp(r+1,1,m);
+$("from").max=$("to").max=m;$("from").value=from;$("to").value=clamp(from+12,from,m);
+$("range").textContent=r>=m?`Grade ${g} ${x} is finished (${m} pages).`:`Book has ${m} pages. You have read ${r}.`}
 const doneToday=s=>log.some(e=>e.slot===s&&e.date===day());
-function fill(){const s=$("slot").value,t=task(s);$("save").textContent=doneToday(s)?"Already saved today":"Save session";$("grade").value=t?.g||(s==="a"?"12":"9");$("subject").value=t?.x||"Math";pages()}
+function fill(){const s=$("slot").value,t=task(s),done=doneToday(s);$("save").textContent=done?"Already saved today":"Save session";$("save").disabled=done||!ready;$("grade").value=t?.g||(s==="a"?"12":"9");$("subject").value=t?.x||"Math";pages()}
 function row(e,del){const r=el("div","","row"),d=document.createElement("div");
 d.append(el("p",`Grade ${e.grade} ${e.subject}${e.unit?", "+e.unit:""}, pages ${e.from}–${e.to}`),el("p",`${e.date} · ${e.slot==="a"?"Afternoon":"Night"}${e.note?" · "+e.note:""}`,"mute"));r.append(d);
 if(del){const b=el("button","Delete");b.type="button";b.onclick=()=>{if(b.textContent==="Delete"){b.textContent="Tap again";return}store({log:log.filter(x=>x.id!==e.id),...(readOf(e.grade,e.subject)===e.to?{progress:withRead(e.grade,e.subject,e.from-1)}:{})})};r.append(b)}return r}
 function books(){const g=$("bgrade").value;let total=0,read=0;
 $("books").replaceChildren(...Object.entries(MAX[g]).map(([x,m])=>{const v=readOf(g,x),box=document.createElement("div"),l=el("label",`${x}: ${Math.round(v/m*100)}% (${v}/${m} pages)`),i=document.createElement("input"),bar=document.createElement("progress");total+=m;read+=v;
-i.id=l.htmlFor="b"+x;i.type="number";i.min=0;i.max=m;i.value=v;bar.max=m;bar.value=v;i.onchange=async()=>{const n=Math.min(m,Math.max(0,Math.floor(+i.value)||0));if(!await store({progress:withRead(g,x,n)}))i.value=v;else fill()};box.append(l,i,bar);return box}));
+i.id=l.htmlFor="b"+x;i.type="number";i.inputMode="numeric";i.min=0;i.max=m;i.value=v;bar.max=m;bar.value=v;i.onchange=async()=>{const n=clamp(Math.floor(+i.value)||0,0,m);if(!await store({progress:withRead(g,x,n)}))i.value=v;else fill()};box.append(l,i,bar);return box}));
 $("overall").max=total;$("overall").value=read;$("overalltext").textContent=`${Math.round(read/total*100)}% (${read.toLocaleString()} / ${total.toLocaleString()} pages)`}
 $("bgrade").onchange=()=>books();
 function render(){books();extras();
@@ -253,17 +255,28 @@ $("restore").onchange=async ev=>{try{const d=JSON.parse(await ev.target.files[0]
 
 for(const b of document.querySelectorAll("nav button"))b.onclick=()=>{for(const x of document.querySelectorAll("nav button")){x.setAttribute("aria-pressed",x===b);$("t-"+x.dataset.t).hidden=x!==b}$("msg").textContent=""};
 $("slot").onchange=fill;$("grade").onchange=pages;$("subject").onchange=pages;
-$("from").onchange=()=>$("to").value=Math.min(+$("to").max,+$("from").value+12);
-$("form").onsubmit=async ev=>{ev.preventDefault();if(doneToday($("slot").value)){$("msg").textContent="This session is already saved for today. Come back tomorrow.";return}const from=+$("from").value,to=+$("to").value,subject=$("subject").value.trim();
-const g=$("grade").value,m=maxOf(g,subject);if(from<1||to<from||to>m){$("msg").textContent=`Use pages 1 to ${m}, with the last page the same as or after the first.`;return}
-if(await store({log:[...log,{id:Date.now(),date:day(),slot:$("slot").value,grade:g,subject,from,to,unit:$("unit").value.trim(),note:$("note").value.trim()}],progress:withRead(g,subject,Math.max(readOf(g,subject),to))})){$("note").value="";fill()}};
+/* Page boxes fix themselves: values are kept between 1 and the book's last page, and To is never before From. */
+const fixFrom=()=>{const m=+$("from").max||1,v=clamp(Math.floor(+$("from").value)||1,1,m);$("from").value=v;$("to").value=clamp(v+12,v,m)};
+const fixTo=()=>{const m=+$("to").max||1,f=clamp(Math.floor(+$("from").value)||1,1,m);$("to").value=clamp(Math.floor(+$("to").value)||f,f,m)};
+$("from").onchange=fixFrom;$("to").onchange=fixTo;
+$("form").onsubmit=async ev=>{ev.preventDefault();
+const s=$("slot").value;if(doneToday(s)){$("msg").textContent="This session is already saved for today. Come back tomorrow.";return}
+const g=$("grade").value,subject=$("subject").value.trim(),m=maxOf(g,subject);
+if(readOf(g,subject)>=m){$("msg").textContent=`Grade ${g} ${subject} is already finished.`;return}
+const from0=+$("from").value,to0=+$("to").value;
+if(!from0||!to0){$("msg").textContent="Enter both page numbers.";return}
+const from=clamp(Math.floor(from0),1,m),to=clamp(Math.floor(to0),from,m);
+$("from").value=from;$("to").value=to;
+if(from!==from0||to!==to0)$("msg").textContent=`Pages adjusted to fit the book (1 to ${m}).`;
+if(await store({log:[...log,{id:Date.now(),date:day(),slot:s,grade:g,subject,from,to,unit:$("unit").value.trim(),note:$("note").value.trim()}],progress:withRead(g,subject,Math.max(readOf(g,subject),to))})){$("note").value="";fill()}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+let ready=false;
 async function start(){let where="Saved on this device only.";
 try{const db=await window.claude?.use("db"),user=await window.claude?.use("user"),id=await user?.id();
 if(db&&id){const r=db.doc("data/users/"+id+"/tracker"),s=await r.get();ref=r;const data=typeof s.data==="function"?s.data():s.data;({log=[],plan={},notes=[],exam="",progress={}}=data||{});where="Your progress is saved to your account."}}
 catch(e){ref=null;where="Could not reach your account. Reload to try again; saving now stays on this device."}
 if(!ref)try{const d=JSON.parse(localStorage.getItem(KEY+"-all"))||{log:JSON.parse(localStorage.getItem(KEY))||[]};({log=[],plan={},notes=[],exam="",progress={}}=d)}catch(e){}
-$("status").textContent=where;$("save").disabled=false;for(const x of document.querySelectorAll(".wait"))x.disabled=false;drawPlan();fill();render()}
+$("status").textContent=where;ready=true;for(const x of document.querySelectorAll(".wait"))x.disabled=false;drawPlan();fill();render()}
 $("slot").value=new Date().getHours()>=18?"n":"a";render();start();
 </script>
 <script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/12.0.0/firebase-app-compat.js"></script>
