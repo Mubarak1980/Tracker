@@ -136,6 +136,24 @@ html[data-look][data-look] button:disabled{opacity:.6}
 html[data-look][data-look] .now td{background:var(--h2);color:#fff;font-weight:700;font-size:1rem;border-color:var(--h2)}
 html[data-look="black"][data-look] .now td{background:#f5c451;color:#000;border-color:#f5c451}
 html[data-look][data-look] .now td:first-child{box-shadow:inset 6px 0 0 rgba(0,0,0,.35)}
+
+/* Notes */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 12px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:6px 14px;font-size:.85rem;border-radius:999px;border-color:var(--line);color:var(--mute)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+button.ghost{width:100%;margin-top:8px;border-color:var(--line);color:var(--mute)}
+#nsearch{margin-top:4px}
+.ncard{border:1px solid var(--line);border-left:5px solid var(--s);border-radius:14px;margin-top:10px;overflow:hidden;background:var(--bg)}
+.nhead{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;color:var(--fg);padding:12px 14px}
+.ntop{display:flex;align-items:center;gap:8px;font-size:.78rem}.ntop .chev{margin-left:auto;color:var(--mute);font-size:.7rem}
+.tag{background:color-mix(in srgb,var(--s) 22%,transparent);color:color-mix(in srgb,var(--s) 55%,var(--fg));font-weight:700;padding:2px 10px;border-radius:999px;font-size:.75rem}
+.ntitle{display:block;font-size:1.05rem;margin-top:6px;line-height:1.3}
+.npeek{margin-top:4px;color:var(--mute);font-size:.88rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.nbody{padding:2px 16px 6px;font-size:1rem;line-height:1.65;border-top:1px solid var(--line)}
+.nbody h4{margin:16px 0 4px;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:color-mix(in srgb,var(--s) 55%,var(--fg))}
+.nbody p{margin:8px 0}.nbody ul,.nbody ol{margin:6px 0;padding-left:22px}.nbody li{margin:4px 0}.nbody ul li::marker{color:var(--s)}
+.nbar{display:flex;gap:10px;justify-content:flex-end;padding:8px 14px 12px}.nbar button{padding:6px 16px;font-size:.85rem}
+.ncard.open .nhead{padding-bottom:10px}
 </style>
 </head>
 <body>
@@ -169,8 +187,19 @@ html[data-look][data-look] .now td:first-child{box-shadow:inset 6px 0 0 rgba(0,0
 <section><h2>Weekly timetable</h2><p class="mute">Fixed plan. Each subject has 3 sessions a week. Sunday is for review. Today is highlighted.</p><div id="plan"></div></section>
 </div>
 <div class="tab" id="t-notes" hidden>
-<section><h2>New note</h2><form id="noteform"><label for="ntitle">Title</label><input id="ntitle" required maxlength="60" placeholder="Math formulas"><label for="nbody">Note</label><textarea id="nbody" rows="12" required maxlength="200000"></textarea><button class="main wait" disabled>Save note</button></form></section>
-<section><h2>My notes</h2><div id="notes"></div></section>
+<section><details id="newnote"><summary id="nsum">Write a new note</summary>
+<form id="noteform">
+<label for="ntitle">Title</label><input id="ntitle" required maxlength="60" placeholder="Physics Unit 2: Kepler's laws">
+<label for="ntag">Subject</label><select id="ntag"><option>Math</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Other</option></select>
+<label for="nbody">Note</label><textarea id="nbody" rows="9" required maxlength="200000" placeholder="Write freely. Start a line with - for a bullet, 1. for a numbered point, or end a line with : to make a heading."></textarea>
+<p class="mute" style="margin-top:6px">Tip: leave an empty line between paragraphs.</p>
+<button class="main wait" id="nsave" disabled>Save note</button><button type="button" class="ghost" id="ncancel" hidden>Cancel editing</button>
+</form></details></section>
+<section><h2 id="nhead">My notes</h2>
+<input id="nsearch" type="search" placeholder="Search notes" aria-label="Search notes">
+<div class="chips" id="nchips"></div>
+<div id="notes"></div></section>
+</div></section>
 </div>
 <div class="tab" id="t-past" hidden>
 <section><h2>Online saving</h2><p class="mute" id="syncmsg">Checking…</p><button type="button" id="signin" disabled>Sign in with Google</button></section>
@@ -244,11 +273,51 @@ const pagesOn=d=>log.filter(e=>e.date===d).reduce((t,e)=>t+e.to-e.from+1,0);
 let w=0;for(let i=0;i<=todayIx();i++)w+=pagesOn(day(-i));$("week").textContent=w;
 const t=pagesOn(day());$("goal").value=Math.min(t,26);$("goalring").style.setProperty("--p",Math.min(t,26)/26*100);$("gr").textContent=t;{const h=new Date().getHours();$("hello").textContent=h<12?"Good morning":h<18?"Good afternoon":"Good evening"}$("goaltext").textContent=t>=26?`Goal reached: ${t} pages today`:`${t} of 26 pages today`;
 $("days").textContent=exam?Math.max(0,Math.round((new Date(exam)-new Date(day()))/864e5)):"–";$("exam").value=exam;
-$("notes").replaceChildren(...(notes.length?[...notes].reverse().map(x=>{const r=el("div","","row note"),d=document.createElement("div"),b=el("button","Delete");d.append(el("strong",x.title),el("p",x.body),el("p",x.date,"mute"));b.type="button";b.onclick=()=>{if(b.textContent==="Delete"){b.textContent="Tap again";return}store({notes:notes.filter(y=>y.id!==x.id)})};r.append(d);return r}):[el("p","No notes yet. Add formulas or things to review.","mute")]))}
+renderNotes()}
+
+/* ---------- Notes: cards, search, subject filter, formatted text ---------- */
+let nq="",nf="All",editing=null;const nopen=new Set();
+const SUBJ=["Math","Physics","Chemistry","Biology","Other"];
+const tagOf=n=>n.tag||SUBJ.slice(0,4).find(x=>(n.title||"").toLowerCase().includes(x.toLowerCase().slice(0,4)))||"Other";
+const BUL=/^\s*(?:[◇◆•·▪‣*\-–])\s*(.*)$/,NUM=/^\s*(\d+)[.)]\s+(.*)$/;
+const isHead=t=>{t=t.trim();return t.length>2&&t.length<=70&&!BUL.test(t)&&!NUM.test(t)&&(/:$/.test(t)||(t===t.toUpperCase()&&/[A-Z]{3}/.test(t)))};
+function fmt(body){const box=document.createElement("div");box.className="nbody";let list=null,kind="";
+const close=()=>{list=null;kind=""};
+for(const raw of body.split("\n")){const t=raw.trim();
+if(!t){close();continue}
+let m;
+if(m=t.match(BUL)){if(kind!=="ul"){list=document.createElement("ul");box.append(list);kind="ul"}list.append(el("li",m[1]));continue}
+if(m=t.match(NUM)){if(kind!=="ol"){list=document.createElement("ol");list.start=+m[1];box.append(list);kind="ol"}list.append(el("li",m[2]));continue}
+close();
+if(isHead(t))box.append(el("h4",t.replace(/:$/,"")));else box.append(el("p",t))}
+return box}
+const peek=b=>{const t=b.split("\n").map(x=>x.trim().replace(BUL,"$1")).filter(Boolean).join(" · ");return t.length>150?t.slice(0,150)+"…":t};
+function renderNotes(){
+const all=[...notes].reverse(),q=nq.trim().toLowerCase();
+$("nhead").textContent=`My notes (${notes.length})`;
+$("nchips").replaceChildren(...["All",...SUBJ].map(f=>{const c=notes.filter(n=>f==="All"||tagOf(n)===f).length;if(f!=="All"&&!c&&nf!==f)return document.createComment("");
+const b=el("button",`${f} ${c}`,"chip"+(nf===f?" on":""));b.type="button";b.setAttribute("aria-pressed",nf===f);b.onclick=()=>{nf=f;renderNotes()};return b}));
+const shown=all.filter(n=>(nf==="All"||tagOf(n)===nf)&&(!q||(n.title+" "+n.body).toLowerCase().includes(q)));
+$("notes").replaceChildren(...(shown.length?shown.map(n=>{
+const open=nopen.has(n.id),tag=tagOf(n),card=el("article","","ncard "+(open?"open ":"")+(tag==="Other"?"Review":tag)),
+head=document.createElement("button");head.type="button";head.className="nhead";head.setAttribute("aria-expanded",open);
+const top=document.createElement("div");top.className="ntop";top.append(el("span",tag,"tag"),el("span",n.date,"mute"),el("span",open?"▲":"▼","chev"));
+head.append(top,el("strong",n.title,"ntitle"));if(!open)head.append(el("p",peek(n.body),"npeek"));
+head.onclick=()=>{open?nopen.delete(n.id):nopen.add(n.id);renderNotes()};card.append(head);
+if(open){card.append(fmt(n.body));
+const bar=document.createElement("div");bar.className="nbar";
+const ed=el("button","Edit");ed.type="button";ed.onclick=()=>{editing=n.id;$("ntitle").value=n.title;$("ntag").value=tag;$("nbody").value=n.body;$("nsave").textContent="Save changes";$("ncancel").hidden=false;$("nsum").textContent="Editing note";$("newnote").open=true;$("newnote").scrollIntoView({behavior:"smooth"})};
+const del=el("button","Delete");del.type="button";del.onclick=()=>{if(del.textContent==="Delete"){del.textContent="Tap again";return}nopen.delete(n.id);store({notes:notes.filter(y=>y.id!==n.id)})};
+bar.append(ed,del);card.append(bar)}
+return card}):[el("p",notes.length?"No notes match your search.":"No notes yet. Tap “Write a new note” to add formulas or things to review.","mute")]))}
+function endEdit(){editing=null;$("noteform").reset();$("nsave").textContent="Save note";$("ncancel").hidden=true;$("nsum").textContent="Write a new note"}
+$("ncancel").onclick=endEdit;
+$("nsearch").oninput=ev=>{nq=ev.target.value;renderNotes()};
 function drawPlan(){const t=document.createElement("table"),line=(cells,tag,c)=>{const r=t.insertRow();if(c)r.className=c;for(const x of cells)r.append(el(tag,x))};
 line(["Day","Afternoon (G12)","Night (G9–11)"],"th");DAYS.forEach((name,i)=>line([name.slice(0,3)+(i===todayIx()?" · today":""),...(i===6?["Review week","Review mistakes"]:FIXED[i])],"td",i===todayIx()?"now":""));$("plan").replaceChildren(t)}
-$("noteform").onsubmit=async ev=>{ev.preventDefault();const title=$("ntitle").value.trim(),body=$("nbody").value.trim();if(!title||!body)return;
-if(await store({notes:[...notes,{id:Date.now(),date:day(),title,body}]}))ev.target.reset()};
+$("noteform").onsubmit=async ev=>{ev.preventDefault();const title=$("ntitle").value.trim(),body=$("nbody").value.trim(),tag=$("ntag").value;if(!title||!body)return;
+const id=editing||Date.now(),old=notes.find(x=>x.id===id),note={id,date:old?old.date:day(),title,body,tag};
+if(await store({notes:old?notes.map(x=>x.id===id?note:x):[...notes,note]})){if(!old)nopen.add(id);endEdit();$("newnote").open=false;renderNotes()}};
 $("exam").onchange=()=>store({exam:$("exam").value});
 $("backup").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({log,plan,notes,exam,progress})],{type:"application/json"}));a.download="study-backup-"+day()+".json";a.click()};
 $("restore").onchange=async ev=>{try{const d=JSON.parse(await ev.target.files[0].text());if(!Array.isArray(d.log))throw 0;await store({log:d.log,plan:d.plan||{},notes:d.notes||[],exam:d.exam||"",progress:d.progress||{}});drawPlan();fill()}catch(e){$("msg").textContent="That file is not a study backup."}ev.target.value=""};
